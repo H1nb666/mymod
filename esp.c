@@ -4,7 +4,6 @@
 #include <linux/uaccess.h>
 #include <linux/sched.h>
 #include <linux/mm.h>
-#include <linux/kprobes.h>
 #include <linux/slab.h>
 
 MODULE_LICENSE("GPL");
@@ -13,16 +12,6 @@ static pid_t target_pid = 0;
 module_param(target_pid, int, 0644);
 static char esp_buf[4096];
 static size_t esp_len = 0;
-
-static unsigned long ksym(const char *name) {
-    struct kprobe kp = { .symbol_name = name };
-    unsigned long addr = 0;
-    if (register_kprobe(&kp) == 0) {
-        addr = (unsigned long)kp.addr;
-        unregister_kprobe(&kp);
-    }
-    return addr;
-}
 
 static struct mm_struct *get_target_mm(void) {
     struct task_struct *t;
