@@ -1,0 +1,36 @@
+name: Build Kernel Module
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev
+
+    - name: Download Kernel Source
+      run: |
+        wget -q https://github.com/OnePlusOSS/android_kernel_common_oneplus_sm8650/archive/refs/heads/oneplus/sm8650_u_14.0.0_oneplus_ace5.tar.gz
+        tar -zxvf oneplus-sm8650_u_14.0.0_oneplus_ace5.tar.gz
+        mv android_kernel_common_oneplus_sm8650-* KDIR
+
+    - name: Prepare Kernel
+      run: |
+        cd KDIR
+        make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
+        make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare -j$(nproc)
+        cd ..
+
+    - name: Build Module
+      run: |
+        make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KDIR=$PWD/KDIR
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: esp-ko
+        path: esp.ko
