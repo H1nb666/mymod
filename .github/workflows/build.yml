@@ -10,7 +10,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev
+          sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev
 
       - name: Download GKI Kernel Source
         run: |
@@ -19,13 +19,13 @@ jobs:
       - name: Prepare Kernel
         run: |
           cd KDIR
-          make ARCH=arm64 LLVM=1 gki_defconfig
-          make ARCH=arm64 LLVM=1 modules_prepare -j$(nproc)
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- gki_defconfig
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare -j$(nproc)
           cd ..
 
       - name: Build Module
         run: |
-          make ARCH=arm64 LLVM=1 KDIR=$PWD/KDIR
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- KDIR=$PWD/KDIR
 
       - name: Patch Vermagic
         run: |
